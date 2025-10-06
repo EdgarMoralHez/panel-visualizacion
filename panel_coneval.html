@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel CONEVAL | Google Charts</title>
+
+  <!-- Carga de Google Charts -->
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --grid-gap:16px;
+      --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Ubuntu,Arial,sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+    }
+    header{
+      max-width:var(--maxw);
+      margin:24px auto 8px;
+      padding:0 16px;
+    }
+    h1{
+      margin:0 0 6px;
+      font-size:clamp(20px,2.8vw,28px);
+      font-weight:700;
+    }
+    p.sub{
+      margin:0 0 8px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .grid{
+      max-width:var(--maxw);
+      margin:0 auto 36px;
+      padding:0 16px 16px;
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:var(--grid-gap);
+    }
+    .card{
+      background:var(--card);
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      box-shadow:0 4px 14px rgba(0,0,0,.05);
+      padding:12px;
+      min-height:280px;
+    }
+    .span-12{grid-column:1 / span 12}
+    .span-6{grid-column:1 / span 6}
+    .span-6.r{grid-column:7 / span 6}
+    .span-12 .chart,
+    .span-6 .chart{height:360px}
+    .card h2{
+      margin:6px 8px 0;
+      font-size:16px;
+      font-weight:700;
+    }
+    .note{
+      margin:2px 8px 8px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    @media (max-width: 980px){
+      .span-6,.span-6.r,.span-12{grid-column:1 / span 12}
+      .span-6 .chart{height:320px}
+    }
+  </style>
+
+  <script>
+    // Carga de paquetes necesarios
+    google.charts.load('current', {packages: ['corechart']});
+    google.charts.setOnLoadCallback(drawDashboard);
+
+    function drawDashboard(){
+      drawLinePoverty();
+      drawBarsCarencias();
+      drawColsEstados();
+      drawComboRuralUrbano();
+      drawColsGrupos();
+    }
+
+    // 1) Línea: Evolución pobreza / pobreza extrema (2008-2018)
+    function drawLinePoverty(){
+      const data = google.visualization.arrayToDataTable([
+        ['Año','Pobreza (%)','Pobreza extrema (%)'],
+        ['2008', 44.4, 11.0],
+        ['2010', 46.1, 10.4],
+        ['2012', 45.5,  9.8],
+        ['2014', 46.2,  9.5],
+        ['2016', 43.6,  8.2],
+        ['2018', 41.9,  7.4]
+      ]);
+      const options = {
+        legend: { position: 'bottom' },
+        colors: ['#2563eb', '#ef4444'],
+        curveType: 'function',
+        pointSize: 4,
+        hAxis: { title: 'Año' },
+        vAxis: { title: 'Porcentaje de población', minValue: 0 },
+        chartArea: { left: '8%', right:'4%', top:'6%', bottom:'20%' }
+      };
+      const chart = new google.visualization.LineChart(document.getElementById('chart1'));
+      chart.draw(data, options);
+    }
+
+    // 2) Barras: Carencias sociales (2008 vs 2018)
+    function drawBarsCarencias(){
+      const data = google.visualization.arrayToDataTable([
+        ['Carencia','2008','2018'],
+        ['Rezago educativo', 21.9, 16.9],
+        ['Salud',            38.4, 16.2],
+        ['Seguridad social', 65.0, 57.3],
+        ['Vivienda',         17.7, 11.1],
+        ['Servicios básicos',22.9, 19.8],
+        ['Alimentación',     21.7, 20.4]
+      ]);
+      const options = {
+        isStacked: false,
+        legend: { position: 'bottom' },
+        colors: ['#10b981', '#0ea5e9'],
+        hAxis: { title: 'Porcentaje de población' },
+        vAxis: { title: 'Carencia' },
+        chartArea: { left: '28%', right:'4%', top:'6%', bottom:'20%' },
+        bar: { groupWidth: '60%' }
+      };
+      const chart = new google.visualization.BarChart(document.getElementById('chart2'));
+      chart.draw(data, options);
+    }
+
+    // 3) Columnas: Pobreza por entidad (2018)
+    function drawColsEstados(){
+      const data = google.visualization.arrayToDataTable([
+        ['Entidad','% Pobreza'],
+        ['Chiapas',      76.4],
+        ['Guerrero',     66.5],
+        ['Oaxaca',       66.4],
+        ['Veracruz',     61.8],
+        ['Puebla',       58.9],
+        ['Hidalgo',      43.8],
+        ['CDMX',         30.6],
+        ['Aguascalientes',27.5],
+        ['Nuevo León',   14.5]
+      ]);
+      const view = new google.visualization.DataView(data);
+      view.setColumns([0, 1,
+        { calc: 'stringify', sourceColumn: 1, type: 'string', role: 'annotation' }
+      ]);
+      const options = {
+        legend: 'none',
+        colors: ['#f59e0b'],
+        vAxis: { title: '% Población en pobreza', minValue: 0 },
+        hAxis: { slantedText: true, slantedTextAngle: 15 },
+        chartArea: { left: '8%', right:'2%', top:'4%', bottom:'24%' },
+        bar: { groupWidth: '70%' }
+      };
+      const chart = new google.visualization.ColumnChart(document.getElementById('chart3'));
+      chart.draw(view, options);
+    }
+
+    // 4) Combo: Pobreza rural vs urbana (2008–2018)
+    function drawComboRuralUrbano(){
+      const data = google.visualization.arrayToDataTable([
+        ['Año','Rural (%)','Urbana (%)'],
+        ['2008', 62.5, 38.9],
+        ['2010', 64.9, 39.3],
+        ['2012', 61.6, 40.6],
+        ['2014', 61.1, 41.7],
+        ['2016', 58.2, 38.7],
+        ['2018', 55.3, 37.6]
+      ]);
+      const options = {
+        seriesType: 'line',
+        legend: { position: 'bottom' },
+        colors: ['#16a34a', '#ea580c'],
+        pointSize: 4,
+        hAxis: { title: 'Año' },
+        vAxis: { title: 'Porcentaje de población', minValue: 0 },
+        chartArea: { left: '8%', right:'4%', top:'6%', bottom:'20%' }
+      };
+      const chart = new google.visualization.ComboChart(document.getElementById('chart4'));
+      chart.draw(data, options);
+    }
+
+    // 5) Columnas: Grupos de población (2018)
+    function drawColsGrupos(){
+      const data = google.visualization.arrayToDataTable([
+        ['Grupo','% Pobreza'],
+        ['Hombres',          41.4],
+        ['Mujeres',          42.4],
+        ['Menores de 18',    49.6],
+        ['Adultos mayores',  41.1],
+        ['Población indígena',74.9],
+        ['No indígena',      39.4]
+      ]);
+      const options = {
+        legend: 'none',
+        colors: ['#7c3aed'],
+        vAxis: { title: '% Población en pobreza', minValue: 0 },
+        chartArea: { left: '8%', right:'2%', top:'6%', bottom:'14%' },
+        bar: { groupWidth: '60%' }
+      };
+      const chart = new google.visualization.ColumnChart(document.getElementById('chart5'));
+      chart.draw(data, options);
+    }
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>Panel de visualización | CONEVAL 2008–2018</h1>
+    <p class="sub">Evolución de la pobreza en México: tendencia, carencias, diferencias regionales y demográficas.</p>
+  </header>
+
+  <main class="grid">
+    <section class="card span-12">
+      <h2>Evolución de pobreza y pobreza extrema (2008–2018)</h2>
+      <p class="note">Fuente: CONEVAL (2019). Porcentaje de población.</p>
+      <div id="chart1" class="chart"></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Carencias sociales (2008 vs 2018)</h2>
+      <p class="note">Porcentaje de población con cada carencia.</p>
+      <div id="chart2" class="chart"></div>
+    </section>
+
+    <section class="card span-6 r">
+      <h2>Pobreza por entidad (2018)</h2>
+      <p class="note">% de población en pobreza. Selección de entidades.</p>
+      <div id="chart3" class="chart"></div>
+    </section>
+
+    <section class="card span-6">
+      <h2>Pobreza rural vs urbana (2008–2018)</h2>
+      <p class="note">Comparativo porcentual.</p>
+      <div id="chart4" class="chart"></div>
+    </section>
+
+    <section class="card span-6 r">
+      <h2>Pobreza por grupos de población (2018)</h2>
+      <p class="note">Comparativo por sexo, edad y condición étnica.</p>
+      <div id="chart5" class="chart"></div>
+    </section>
+  </main>
+</body>
+</html>
